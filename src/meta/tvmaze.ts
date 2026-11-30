@@ -1,4 +1,5 @@
 import type { Ctx } from '../context';
+import { htmlToText } from './html-text';
 import { episodeId } from '../stremio/ids';
 import type { Meta, MetaPreview, MetaVideo } from '../stremio/types';
 import { fetchJson, memo } from '../util/cache';
@@ -30,7 +31,7 @@ export interface TvmazeEpisode {
 
 export function stripHtml(s: string | null | undefined): string | undefined {
   if (!s) return undefined;
-  const text = s.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
+  const text = htmlToText(s).replace(/\s+/g, ' ').trim();
   return text || undefined;
 }
 

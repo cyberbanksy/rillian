@@ -10,9 +10,14 @@ const integer = (v: string | undefined): number | undefined => v !== undefined &
 function attrs(text: string): Record<string, string> {
   return Object.fromEntries([...text.matchAll(/([a-z]+)\s*=\s*["']([^"']*)["']/g)].map(m => [m[1], m[2]]));
 }
+function withoutComments(xml: string): string {
+  let out = xml, previous;
+  do { previous = out; out = out.replace(/<!--[\s\S]*?-->/g, ''); } while (out !== previous);
+  return out;
+}
 export function parseEpisodeMaps(xml: string): EpisodeMap[] {
   const out: EpisodeMap[] = [];
-  for (const match of xml.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<anime\s+([^>]+?)(?:\/>|>([\s\S]*?)<\/anime>)/g)) {
+  for (const match of withoutComments(xml).matchAll(/<anime\s+([^>]+?)(?:\/>|>([\s\S]*?)<\/anime>)/g)) {
     const a = attrs(match[1]);
     const anidb = integer(a.anidbid), tvdb = integer(a.tvdbid), tmdb = integer(a.tmdbtv);
     if (!anidb || (!tvdb && !tmdb)) continue;

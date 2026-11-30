@@ -7,7 +7,8 @@ const tagsByUrl = new Map<string, string>();
 export function artworkTag(url: string): string {
   let tag = tagsByUrl.get(url);
   if (!tag) {
-    tag = createHash('md5').update(url).digest('hex');
+    // Image tags are cache keys, not secrets; SHA-256 keeps them unpredictable when a URL carries an API key.
+    tag = createHash('sha256').update(url).digest('hex').slice(0, 32);
     if (tagsByUrl.size >= 4096) tagsByUrl.delete(tagsByUrl.keys().next().value!);
     tagsByUrl.set(url, tag);
   }
